@@ -132,7 +132,7 @@ the listed provider env vars.
 | `anthropic` | `[providers.anthropic]` | Anthropic Messages | `ANTHROPIC_API_KEY` |
 | `openmodel` | `[providers.openmodel]` | Anthropic Messages | `OPENMODEL_API_KEY` |
 | `zai` | `[providers.zai]` | OpenAI Chat Completions | `ZAI_API_KEY`, `Z_AI_API_KEY` |
-| `easybits` | `[providers.easybits]` | OpenAI Chat Completions (DeepSeek reseller) | `EASYBITS_API_KEY` |
+| `easybits` | `[providers.easybits]` | Retired 2026-12-14 (410) | `EASYBITS_API_KEY` |
 | `stepfun` | `[providers.stepfun]` | OpenAI Chat Completions | `STEPFUN_API_KEY`, `STEP_API_KEY` |
 | `minimax` | `[providers.minimax]` | OpenAI Chat Completions | `MINIMAX_API_KEY` |
 | `deepinfra` | `[providers.deepinfra]` | OpenAI Chat Completions | `DEEPINFRA_API_KEY`, `DEEPINFRA_TOKEN` |
@@ -565,7 +565,7 @@ overlay and lets DSH resolve its own keys.
 | Provider ID | TOML table | Auth env | Base URL env and default | Default or static models | Notes |
 | --- | --- | --- | --- | --- | --- |
 | `deepseek` | `[providers.deepseek]` | `DEEPSEEK_API_KEY` | `GHOSTY_BASE_URL` / `DEEPSEEK_BASE_URL`; default `https://api.deepseek.com/beta` | `deepseek-v4-pro`, `deepseek-v4-flash`, experimental `deepseek-v4-flash-vision-exp`; vision aliases `flash-vision`, `deepseek-v4flashvisionexp`; compatibility aliases `deepseek-chat`, `deepseek-reasoner` | First-class default. The live Pro backend is labeled `DeepSeek-V4-Pro-0813`; the callable API ID remains `deepseek-v4-pro`. Beta URL enables strict tool mode, chat prefix completion, and FIM completion. The documented V4 routes can use provider-native web search through a separate bounded Responses request; compatible custom endpoints do not inherit that capability. Set `https://api.deepseek.com` or `/v1` explicitly to opt out of beta-only features. Reasoning effort maps to the documented wire ladder `low`/`high`/`max` plus the `thinking` toggle: `off` sends `thinking: {"type":"disabled"}`, `low` sends `reasoning_effort: "low"`, `medium` rounds up to `"high"` (the wire has no medium), and `high`/`max` pass through. The experimental vision ID was observed in the authenticated `/models` roster on 2026-08-21 and is advertised as image-input capable on the direct Chat Completions route only. Its limits, reasoning, and tool-call flags provisionally inherit Flash; pricing remains unknown, and no funded image round trip was made during this release work. |
-| `easybits` | `[providers.easybits]` | `EASYBITS_API_KEY` | `EASYBITS_BASE_URL`; default `https://www.easybits.cloud/api/v2/llm/v1` | `deepseek-v4-pro` (default), `deepseek-v4-flash` | [EasyBits.cloud](https://www.easybits.cloud) DeepSeek reseller, first-class since 0.0.15 and no longer an alias of `deepseek`. Same models, effort ladder and endpoint roster as DeepSeek; the route resolver classifies it as a reseller (pass-through) rather than a strict direct provider. One key (`eb_sk_live_...`) serves both this provider and the EasyBits MCP server. See [EasyBits Notes](#easybits-notes). |
+| `easybits` | `[providers.easybits]` | `EASYBITS_API_KEY` | **Retired 2026-12-14 (410).** `EASYBITS_BASE_URL`; default `https://www.easybits.cloud/api/v2/llm/v1` | `deepseek-v4-pro` (default), `deepseek-v4-flash` | [EasyBits.cloud](https://www.easybits.cloud) DeepSeek reseller, first-class since 0.0.15 and no longer an alias of `deepseek`. Same models, effort ladder and endpoint roster as DeepSeek; the route resolver classifies it as a reseller (pass-through) rather than a strict direct provider. One key (`eb_sk_live_...`) serves both this provider and the EasyBits MCP server. See [EasyBits Notes](#easybits-notes). |
 | `deepseek-anthropic` | `[providers.deepseek_anthropic]` | `DEEPSEEK_API_KEY` | `DEEPSEEK_ANTHROPIC_BASE_URL`; default `https://api.deepseek.com/anthropic` | `deepseek-v4-pro`, `deepseek-v4-flash`; compatibility aliases `deepseek-chat`, `deepseek-reasoner` | Opt-in DeepSeek route for the Anthropic Messages wire protocol. Uses `/v1/messages`, `x-api-key`, and `anthropic-version: 2023-06-01`. Keep `provider = "deepseek"` for the default Chat Completions path. |
 | `nvidia-nim` | `[providers.nvidia_nim]` | `NVIDIA_API_KEY`, `NVIDIA_NIM_API_KEY` | `NVIDIA_NIM_BASE_URL`, `NIM_BASE_URL`, `NVIDIA_BASE_URL`; default `https://integrate.api.nvidia.com/v1` | `deepseek-ai/deepseek-v4-pro`, `deepseek-ai/deepseek-v4-flash` | Hosted DeepSeek V4 through NVIDIA NIM. `NVIDIA_NIM_MODEL` is accepted by the TUI config path. |
 | `openai` | `[providers.openai]` | `OPENAI_API_KEY` | `OPENAI_BASE_URL`; default `https://api.openai.com/v1` | `gpt-5.6` (default), `gpt-5.6-sol`, `gpt-5.6-terra`, `gpt-5.6-luna` | Generic OpenAI-compatible route whose built-in endpoint and fallback catalog are native to OpenAI. The [GPT-5.6 family](https://developers.openai.com/api/docs/models/gpt-5.6-sol) uses OpenAI's documented 1.05M context, 128K max output, and reasoning levels. Custom gateways remain free to select an explicit gateway-owned model. `OPENAI_MODEL` is accepted. |
@@ -754,44 +754,16 @@ price. Flash ships the published $0.15/$0.50 list. A live call can still
 
 ### EasyBits Notes
 
-[EasyBits.cloud](https://www.easybits.cloud) is a DeepSeek reseller — same API,
-same models, same reasoning behavior. Since 0.0.15 `easybits` is a first-class
-`ProviderKind` (no longer an alias to `deepseek`): the base URL defaults to
-`https://www.easybits.cloud/api/v2/llm/v1`, the credential lives in
-`[providers.easybits]`, and the model catalog, effort ladder and endpoint roster
-are shared with DeepSeek. In the route resolver EasyBits is classified as a
-reseller (pass-through), not a strict direct provider. One EasyBits key
-(`eb_sk_live_...`) serves both the LLM provider and the EasyBits MCP server.
-
-**Setup:**
+**Retired on 2026-12-14.** EasyBits stopped reselling DeepSeek tokens: the endpoint
+`https://www.easybits.cloud/api/v2/llm/v1` now answers `410 llm_proxy_retired`, so the
+`easybits` provider no longer works. Use your own key with `deepseek` (same models):
 
 ```bash
-ghosty auth set --provider easybits --api-key eb_sk_live_...
+ghosty auth set --provider deepseek --api-key "sk-..."
 ```
 
-On a fresh install this also makes `easybits` the active provider. On an
-existing config it only stores the key; switch with `/provider` (session) and
-`/model save-default` (persist).
-
-```toml
-provider = "easybits"
-
-[providers.easybits]
-base_url = "https://www.easybits.cloud/api/v2/llm/v1"   # optional; this is the default
-# model  = "deepseek-v4-pro"                             # or deepseek-v4-flash
-```
-
-**Tool budget.** DeepSeek's API caps requests at **128 tools** and counts every
-advertised tool (it ignores `defer_loading`). EasyBits exposes `core` (65) and
-`sandbox` (47); with Ghosty's ~36 built-ins only one group fits at a time.
-Ghosty warns before sending an oversized request. For boxes *and* S3/DB in the
-same turn, connect only `?tools=sandbox` over MCP and call the REST API for the
-rest — see [`TALLER.md`](TALLER.md).
-
-**Footgun — env overrides config.** `GHOSTY_PROVIDER` / legacy
-`DEEPSEEK_PROVIDER` override `provider = "easybits"` from the config file. A
-stray `export DEEPSEEK_PROVIDER=deepseek` silently flips the active provider;
-`unset DEEPSEEK_PROVIDER GHOSTY_PROVIDER` or open a fresh shell.
+The EasyBits **MCP server** still works with an EasyBits API key
+(`ghosty mcp add easybits --url "https://www.easybits.cloud/api/mcp?tools=core" --bearer ...`).
 
 ## Static Model Registry
 
