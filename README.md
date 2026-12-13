@@ -79,15 +79,13 @@ ghosty auth set --provider deepseek --api-key "TU_DEEPSEEK_API_KEY"
 ghosty auth set --provider moonshot --api-key "TU_KEY_MOONSHOT"
 # GLM-5.2 directo (Z.AI Coding Plan)
 ghosty auth set --provider zai --api-key "TU_TOKEN_ZAI"
-# EasyBits (revendedor de DeepSeek; la misma key sirve para LLM y MCP)
-ghosty auth set --provider easybits --api-key "TU_EASYBITS_API_KEY"
 ghosty doctor    # verifica setup y conexión
 ghosty           # abre la TUI interactiva
 ```
 
 La config vive en `~/.ghosty/config.toml`. También puedes usar la variable de entorno
-`DEEPSEEK_API_KEY`. Más providers y las notas de EasyBits en
-[`docs/PROVIDERS.md`](docs/PROVIDERS.md).
+`DEEPSEEK_API_KEY`. Más providers en [`docs/PROVIDERS.md`](docs/PROVIDERS.md). El provider
+`easybits` dejó de funcionar el 14 de diciembre de 2026: EasyBits ya no vende tokens.
 
 ## Comandos básicos
 
