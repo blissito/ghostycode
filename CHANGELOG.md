@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Deprecated
+
+- **GhostyCode ya no se mantiene y no tendrá nuevas actualizaciones.** El 14 de
+  diciembre de 2026 EasyBits apaga su proxy de tokens (`/api/v2/llm`) y el provider
+  `easybits` deja de responder. Para seguir usándolo, configura tu propia llave:
+  `ghosty auth set --provider deepseek --api-key "TU_DEEPSEEK_API_KEY"` (o cualquier
+  otro provider de `config.example.toml`).
+
 ## [0.0.23] - 2026-09-02
 
 ### Added

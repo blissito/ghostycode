@@ -1,3 +1,20 @@
+> [!WARNING]
+> **GhostyCode ya no se mantiene y no tendrá nuevas actualizaciones.**
+>
+> El 14 de diciembre de 2026 EasyBits apaga su proxy de tokens (`/api/v2/llm`) y deja de
+> vender paquetes de tokens. Desde ese día el provider `easybits` de GhostyCode deja de
+> responder.
+>
+> El binario actual sigue funcionando con tu propia llave de un proveedor de modelos:
+>
+> ```bash
+> ghosty auth set --provider deepseek --api-key "TU_DEEPSEEK_API_KEY"
+> ```
+>
+> También sirven `moonshot`, `zai`, `openrouter`, `openai` y los demás providers de
+> [`config.example.toml`](https://github.com/blissito/ghostycode/blob/main/config.example.toml).
+> O edita `~/.ghosty/config.toml`: `provider = "deepseek"` y `api_key = "TU_KEY"`.
+
 # ghostycode
 
 **Ghosty Code** — agente de código para tu terminal. Corre sobre **DeepSeek V4**,
